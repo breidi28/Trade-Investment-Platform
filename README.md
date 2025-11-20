@@ -53,10 +53,16 @@ A comprehensive Flask-based trading dashboard for monitoring and analyzing stock
 ## Quick Start (Windows)
 
 ### For First-Time Setup:
-1. Double-click `setup.bat`
-   - Checks Python installation
-   - Creates virtual environment
-   - Installs all dependencies
+1. **Install Python** (if not already installed):
+   - Download Python 3.7+ from [python.org](https://www.python.org/downloads/)
+   - During installation, **check "Add Python to PATH"**
+   
+2. **Run Setup**:
+   - Double-click `setup.bat`
+   - The script will automatically:
+     - Check Python installation
+     - Create virtual environment
+     - Install all dependencies
 
 ### To Run the Dashboard:
 1. Double-click `run.bat`
