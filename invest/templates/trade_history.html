@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade History - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Statistica</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item active">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Trade History</h2>
+                <p class="subtitle">Complete record of all your trades</p>
+            </div>
+
+            {% if trades %}
+            <div class="table-container">
+                <table class="trades-table">
+                    <thead>
+                        <tr>
+                            <th>Market</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Session</th>
+                            <th>Setup</th>
+                            <th>Order</th>
+                            <th>Liquidity</th>
+                            <th>MSS</th>
+                            <th>Result</th>
+                            <th>Reentry</th>
+                            <th>FVG-Points</th>
+                            <th>SL-Points</th>
+                            <th>Profit ($)</th>
+                            <th>Profit (%)</th>
+                            <th>Setup Photo</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trade in trades %}
+                        <tr>
+                            <td><span class="badge badge-market">{{ trade.market }}</span></td>
+                            <td>{{ trade.date }}</td>
+                            <td>{{ trade.time }}</td>
+                            <td>
+                                <span class="badge {% if trade.session == 'London' %}badge-london{% else %}badge-newyork{% endif %}">
+                                    {{ trade.session }}
+                                </span>
+                            </td>
+                            <td>{{ trade.setup }}</td>
+                            <td>
+                                <span class="badge {% if trade.order == 'Buy' %}badge-buy{% else %}badge-sell{% endif %}">
+                                    {{ trade.order }}
+                                </span>
+                            </td>
+                            <td>{{ trade.liquidity }}</td>
+                            <td>{{ trade.mss }}</td>
+                            <td>
+                                <span class="badge {% if trade.result == 'Win' %}badge-win{% elif trade.result == 'Loss' %}badge-loss{% else %}badge-be{% endif %}">
+                                    {{ trade.result }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                {% if trade.reentry %}
+                                <span class="checkmark">✓</span>
+                                {% else %}
+                                <span class="cross">✗</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.1f"|format(trade.fvg_points) }}</td>
+                            <td>{{ "%.1f"|format(trade.sl_points) }}</td>
+                            <td class="{% if trade.profit_usd > 0 %}profit-positive{% elif trade.profit_usd < 0 %}profit-negative{% endif %}">
+                                ${{ "%.2f"|format(trade.profit_usd) }}
+                            </td>
+                            <td class="{% if trade.profit_pct > 0 %}profit-positive{% elif trade.profit_pct < 0 %}profit-negative{% endif %}">
+                                {{ "%.2f"|format(trade.profit_pct) }}%
+                            </td>
+                            <td class="text-center">
+                                {% if trade.setup_photo %}
+                                <a href="{{ trade.setup_photo }}" target="_blank" class="photo-link">View</a>
+                                {% else %}
+                                <span class="no-photo">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="action-buttons">
+                                <a href="{{ url_for('edit_trade', trade_id=trade.id) }}" class="btn-action btn-edit" title="Edit">✏️</a>
+                                <button onclick="confirmDelete({{ trade.id }})" class="btn-action btn-delete" title="Delete">🗑️</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <h3>No Trades Yet</h3>
+                <p>Start by adding your first trade to track your performance</p>
+                <a href="{{ url_for('add_trade') }}" class="btn btn-primary">Add Your First Trade</a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

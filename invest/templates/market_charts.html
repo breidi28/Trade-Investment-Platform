@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ market }} Charts - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Statistica</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item active">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title-section">
+                    <h2>{{ market }} - Charts & Analytics</h2>
+                    <p class="subtitle">Time series analysis of your trading performance</p>
+                </div>
+                <a href="{{ url_for('detailed_market', market=market) }}" class="btn-back">← Back to Market</a>
+            </div>
+
+            {% if chart_html %}
+            <div class="charts-container">
+                <!-- Metric and Time Range Selectors -->
+                <div class="chart-controls mb-4">
+                    <div class="d-flex flex-wrap gap-4 align-items-end">
+                        <div style="flex: 0 0 auto;">
+                            <label for="metricSelect" class="form-label d-block mb-2">Select Metric:</label>
+                            <select id="metricSelect" class="form-select" onchange="updateChart()">
+                                <option value="profit_usd">Profit ($)</option>
+                                <option value="profit_pct">Profit (%)</option>
+                                <option value="cumulative_profit">Cumulative Profit ($)</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1 1 auto;">
+                            <label class="form-label d-block mb-2">Time Range:</label>
+                            <div class="btn-group time-range-buttons" role="group">
+                                <button type="button" class="btn btn-time-range" data-range="day">1D</button>
+                                <button type="button" class="btn btn-time-range" data-range="week">1W</button>
+                                <button type="button" class="btn btn-time-range" data-range="month">1M</button>
+                                <button type="button" class="btn btn-time-range" data-range="quarter">3M</button>
+                                <button type="button" class="btn btn-time-range" data-range="year">1Y</button>
+                                <button type="button" class="btn btn-time-range active" data-range="all">ALL</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-wrapper">
+                    {{ chart_html|safe }}
+                </div>
+            </div>
+            
+            <script>
+                const allChartData = {{ chart_data|tojson|safe }};
+                
+                function filterDataByTimeRange(data, timeRange) {
+                    if (timeRange === 'all') {
+                        return data;
+                    }
+                    
+                    const now = new Date();
+                    let cutoffDate = new Date();
+                    
+                    switch(timeRange) {
+                        case 'day':
+                            cutoffDate.setDate(now.getDate() - 1);
+                            break;
+                        case 'week':
+                            cutoffDate.setDate(now.getDate() - 7);
+                            break;
+                        case 'month':
+                            cutoffDate.setMonth(now.getMonth() - 1);
+                            break;
+                        case 'quarter':
+                            cutoffDate.setMonth(now.getMonth() - 3);
+                            break;
+                        case 'year':
+                            cutoffDate.setFullYear(now.getFullYear() - 1);
+                            break;
+                    }
+                    
+                    // Filter data based on dates
+                    const filteredIndices = [];
+                    for (let i = 0; i < data.dates.length; i++) {
+                        const dateStr = data.dates[i];
+                        // Parse DD/MM/YYYY HH:MM format
+                        const parts = dateStr.split(' ');
+                        const dateParts = parts[0].split('/');
+                        const timeParts = parts[1].split(':');
+                        const tradeDate = new Date(
+                            parseInt(dateParts[2]), // year
+                            parseInt(dateParts[1]) - 1, // month (0-indexed)
+                            parseInt(dateParts[0]), // day
+                            parseInt(timeParts[0]), // hour
+                            parseInt(timeParts[1]) // minute
+                        );
+                        
+                        if (tradeDate >= cutoffDate) {
+                            filteredIndices.push(i);
+                        }
+                    }
+                    
+                    return {
+                        dates: filteredIndices.map(i => data.dates[i]),
+                        profit_usd: filteredIndices.map(i => data.profit_usd[i]),
+                        profit_pct: filteredIndices.map(i => data.profit_pct[i]),
+                        cumulative_profit: filteredIndices.map(i => data.cumulative_profit[i]),
+                        colors: filteredIndices.map(i => data.colors[i]),
+                        hover_text: filteredIndices.map(i => data.hover_text[i])
+                    };
+                }
+                
+                let currentTimeRange = 'all';
+                
+                function updateChart() {
+                    const metric = document.getElementById('metricSelect').value;
+                    
+                    // Filter data by time range
+                    const chartData = filterDataByTimeRange(allChartData, currentTimeRange);
+                    
+                    let yData = [];
+                    let title = '';
+                    
+                    switch(metric) {
+                        case 'profit_usd':
+                            yData = chartData.profit_usd;
+                            title = 'Profit ($)';
+                            break;
+                        case 'profit_pct':
+                            yData = chartData.profit_pct;
+                            title = 'Profit (%)';
+                            break;
+                        case 'cumulative_profit':
+                            yData = chartData.cumulative_profit;
+                            title = 'Cumulative Profit ($)';
+                            break;
+                    }
+                    
+                    // Update the chart
+                    const update = {
+                        x: [chartData.dates],
+                        y: [yData],
+                        'marker.color': [metric === 'cumulative_profit' ? '#2374e1' : chartData.colors],
+                        'hovertext': [chartData.hover_text]
+                    };
+                    
+                    Plotly.restyle('chart', update, [0]);
+                    Plotly.relayout('chart', {'yaxis.title': title});
+                }
+                
+                // Time range button click handler
+                document.addEventListener('DOMContentLoaded', function() {
+                    const timeRangeButtons = document.querySelectorAll('.btn-time-range');
+                    
+                    timeRangeButtons.forEach(button => {
+                        button.addEventListener('click', function() {
+                            // Remove active class from all buttons
+                            timeRangeButtons.forEach(btn => btn.classList.remove('active'));
+                            
+                            // Add active class to clicked button
+                            this.classList.add('active');
+                            
+                            // Update time range and chart
+                            currentTimeRange = this.getAttribute('data-range');
+                            updateChart();
+                        });
+                    });
+                });
+            </script>
+            {% else %}
+            <div class="no-data-message">
+                <p>No trades found for {{ market }}. Add some trades to see charts.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

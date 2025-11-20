@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Trade - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Statistica</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Edit Trade</h2>
+                <p class="subtitle">Update the details of your trade</p>
+            </div>
+
+            <div class="form-container">
+                <form method="POST" action="{{ url_for('edit_trade', trade_id=trade.id) }}" class="trade-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="market">Market</label>
+                            <select id="market" name="market" onchange="handleMarketChange()" required>
+                                <option value="">Select Market</option>
+                                <option value="DE30EUR" {% if trade.market == 'DE30EUR' %}selected{% endif %}>DE30EUR</option>
+                                <option value="GBP/USD" {% if trade.market == 'GBP/USD' %}selected{% endif %}>GBP/USD</option>
+                                <option value="UK100" {% if trade.market == 'UK100' %}selected{% endif %}>UK100</option>
+                                <option value="EUR/USD" {% if trade.market == 'EUR/USD' %}selected{% endif %}>EUR/USD</option>
+                                <option value="NAS100" {% if trade.market == 'NAS100' %}selected{% endif %}>NAS100</option>
+                                <option value="US30" {% if trade.market == 'US30' %}selected{% endif %}>US30</option>
+                                <option value="custom" {% if trade.market not in ['DE30EUR', 'GBP/USD', 'UK100', 'EUR/USD', 'NAS100', 'US30'] %}selected{% endif %}>Custom...</option>
+                            </select>
+                            <input type="text" id="market-custom" name="market-custom" class="custom-input {% if trade.market in ['DE30EUR', 'GBP/USD', 'UK100', 'EUR/USD', 'NAS100', 'US30'] %}hidden{% endif %}" placeholder="Enter custom market" value="{{ trade.market if trade.market not in ['DE30EUR', 'GBP/USD', 'UK100', 'EUR/USD', 'NAS100', 'US30'] else '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date" name="date" value="{{ formatted_date }}" required>
+                                <button type="button" class="btn-today" onclick="setToday()">Today</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Time</label>
+                            <div class="date-input-wrapper">
+                                <input type="time" id="time" name="time" value="{{ trade.time }}" required>
+                                <button type="button" class="btn-today" onclick="setNow()">Now</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="session">Session</label>
+                            <select id="session" name="session" required>
+                                <option value="">Select Session</option>
+                                <option value="London" {% if trade.session == 'London' %}selected{% endif %}>London</option>
+                                <option value="New York" {% if trade.session == 'New York' %}selected{% endif %}>New York</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="setup">Setup</label>
+                            <select id="setup" name="setup" onchange="handleSetupChange()" required>
+                                <option value="">Select Setup</option>
+                                <option value="OSG" {% if trade.setup == 'OSG' %}selected{% endif %}>OSG</option>
+                                <option value="TG" {% if trade.setup == 'TG' %}selected{% endif %}>TG</option>
+                                <option value="TCG" {% if trade.setup == 'TCG' %}selected{% endif %}>TCG</option>
+                                <option value="3G" {% if trade.setup == '3G' %}selected{% endif %}>3G</option>
+                                <option value="3CG" {% if trade.setup == '3CG' %}selected{% endif %}>3CG</option>
+                                <option value="MG" {% if trade.setup == 'MG' %}selected{% endif %}>MG</option>
+                                <option value="OSG-SLG" {% if trade.setup == 'OSG-SLG' %}selected{% endif %}>OSG-SLG</option>
+                                <option value="TG-SLG" {% if trade.setup == 'TG-SLG' %}selected{% endif %}>TG-SLG</option>
+                                <option value="TCG-SLG" {% if trade.setup == 'TCG-SLG' %}selected{% endif %}>TCG-SLG</option>
+                                <option value="3G-SLG" {% if trade.setup == '3G-SLG' %}selected{% endif %}>3G-SLG</option>
+                                <option value="3CG-SLG" {% if trade.setup == '3CG-SLG' %}selected{% endif %}>3CG-SLG</option>
+                                <option value="MG-SLG" {% if trade.setup == 'MG-SLG' %}selected{% endif %}>MG-SLG</option>
+                                <option value="custom" {% if trade.setup not in ['OSG', 'TG', 'TCG', '3G', '3CG', 'MG', 'OSG-SLG', 'TG-SLG', 'TCG-SLG', '3G-SLG', '3CG-SLG', 'MG-SLG'] %}selected{% endif %}>Custom...</option>
+                            </select>
+                            <input type="text" id="setup-custom" name="setup-custom" class="custom-input {% if trade.setup in ['OSG', 'TG', 'TCG', '3G', '3CG', 'MG', 'OSG-SLG', 'TG-SLG', 'TCG-SLG', '3G-SLG', '3CG-SLG', 'MG-SLG'] %}hidden{% endif %}" placeholder="Enter custom setup" value="{{ trade.setup if trade.setup not in ['OSG', 'TG', 'TCG', '3G', '3CG', 'MG', 'OSG-SLG', 'TG-SLG', 'TCG-SLG', '3G-SLG', '3CG-SLG', 'MG-SLG'] else '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="order">Order</label>
+                            <select id="order" name="order" required>
+                                <option value="">Select Order Type</option>
+                                <option value="Buy" {% if trade.order == 'Buy' %}selected{% endif %}>Buy</option>
+                                <option value="Sell" {% if trade.order == 'Sell' %}selected{% endif %}>Sell</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="liquidity">Liquidity</label>
+                            <select id="liquidity" name="liquidity" onchange="handleLiquidityChange()" required>
+                                <option value="">Select Liquidity</option>
+                                <option value="Major" {% if trade.liquidity == 'Major' %}selected{% endif %}>Major</option>
+                                <option value="Local" {% if trade.liquidity == 'Local' %}selected{% endif %}>Local</option>
+                                <option value="Minor" {% if trade.liquidity == 'Minor' %}selected{% endif %}>Minor</option>
+                                <option value="LOD" {% if trade.liquidity == 'LOD' %}selected{% endif %}>LOD</option>
+                                <option value="HOD" {% if trade.liquidity == 'HOD' %}selected{% endif %}>HOD</option>
+                                <option value="custom" {% if trade.liquidity not in ['Major', 'Local', 'Minor', 'LOD', 'HOD'] %}selected{% endif %}>Custom...</option>
+                            </select>
+                            <input type="text" id="liquidity-custom" name="liquidity-custom" class="custom-input {% if trade.liquidity in ['Major', 'Local', 'Minor', 'LOD', 'HOD'] %}hidden{% endif %}" placeholder="Enter custom liquidity" value="{{ trade.liquidity if trade.liquidity not in ['Major', 'Local', 'Minor', 'LOD', 'HOD'] else '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mss">MSS</label>
+                            <select id="mss" name="mss" required>
+                                <option value="">Select MSS</option>
+                                <option value="Valid" {% if trade.mss == 'Valid' %}selected{% endif %}>Valid</option>
+                                <option value="Aggressive" {% if trade.mss == 'Aggressive' %}selected{% endif %}>Aggressive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="result">Result</label>
+                            <select id="result" name="result" required>
+                                <option value="">Select Result</option>
+                                <option value="Win" {% if trade.result == 'Win' %}selected{% endif %}>Win</option>
+                                <option value="Loss" {% if trade.result == 'Loss' %}selected{% endif %}>Loss</option>
+                                <option value="Break Even" {% if trade.result == 'Break Even' %}selected{% endif %}>Break Even</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label for="reentry">
+                                <input type="checkbox" id="reentry" name="reentry" {% if trade.reentry %}checked{% endif %}>
+                                Reentry
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fvg_points">FVG-Points</label>
+                            <input type="number" id="fvg_points" name="fvg_points" step="0.1" value="{{ trade.fvg_points }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sl_points">SL-Points</label>
+                            <input type="number" id="sl_points" name="sl_points" step="0.1" value="{{ trade.sl_points }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profit_usd">Profit ($)</label>
+                            <input type="number" id="profit_usd" name="profit_usd" step="0.01" value="{{ trade.profit_usd }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profit_pct">Profit (%)</label>
+                            <input type="number" id="profit_pct" name="profit_pct" step="0.01" value="{{ trade.profit_pct }}" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="setup_photo">Setup Photo URL</label>
+                            <input type="text" id="setup_photo" name="setup_photo" value="{{ trade.setup_photo or '' }}" placeholder="Enter photo URL (optional)">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Update Trade</button>
+                        <a href="{{ url_for('trade_history') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

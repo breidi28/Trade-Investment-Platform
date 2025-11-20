@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Statistica</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title-section">
+                    <h2>Dashboard Overview</h2>
+                    <p class="subtitle">Your trading performance at a glance</p>
+                </div>
+                <div class="capital-display">
+                    <span class="capital-label">Current Capital</span>
+                    <span class="capital-value">${{ "%.2f"|format(stats.current_capital) }}</span>
+                </div>
+            </div>
+
+            <!-- Time Range Filter -->
+            <div class="mb-4">
+                <form method="GET" action="{{ url_for('index') }}">
+                    <div class="d-flex align-items-center gap-3">
+                        <label class="form-label mb-0">Time Range:</label>
+                        <div class="btn-group time-range-buttons" role="group">
+                            <button type="submit" name="time_range" value="day" class="btn btn-time-range {% if time_range == 'day' %}active{% endif %}">1D</button>
+                            <button type="submit" name="time_range" value="week" class="btn btn-time-range {% if time_range == 'week' %}active{% endif %}">1W</button>
+                            <button type="submit" name="time_range" value="month" class="btn btn-time-range {% if time_range == 'month' %}active{% endif %}">1M</button>
+                            <button type="submit" name="time_range" value="quarter" class="btn btn-time-range {% if time_range == 'quarter' %}active{% endif %}">3M</button>
+                            <button type="submit" name="time_range" value="year" class="btn btn-time-range {% if time_range == 'year' %}active{% endif %}">1Y</button>
+                            <button type="submit" name="time_range" value="all" class="btn btn-time-range {% if time_range == 'all' %}active{% endif %}">ALL</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card">
+                        <div class="card-content">
+                            <div class="card-title">Total Trades</div>
+                            <div class="card-value">{{ stats.total_trades }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card success">
+                        <div class="card-content">
+                            <div class="card-title">Wins</div>
+                            <div class="card-value">{{ stats.wins }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card danger">
+                        <div class="card-content">
+                            <div class="card-title">Losses</div>
+                            <div class="card-value">{{ stats.losses }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card warning">
+                        <div class="card-content">
+                            <div class="card-title">Break Even</div>
+                            <div class="card-value">{{ stats.break_evens }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card {% if stats.total_profit >= 0 %}success{% else %}danger{% endif %}">
+                        <div class="card-content">
+                            <div class="card-title">Total Profit</div>
+                            <div class="card-value">${{ "%.2f"|format(stats.total_profit) }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card info">
+                        <div class="card-content">
+                            <div class="card-title">Win Rate</div>
+                            <div class="card-value">{{ "%.1f"|format(stats.win_rate) }}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Win Rates Grid Layout -->
+                <div class="win-rates-grid">
+                    <!-- Left Column: Market (Full Height) -->
+                    <div class="grid-item setup-column">
+                        <div class="stats-section">
+                            <h3>Market Win Rates</h3>
+                            {% if market_win_rates %}
+                            <div class="stats-table-container">
+                                <table class="stats-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Market</th>
+                                            <th>Total</th>
+                                            <th>Wins</th>
+                                            <th>Losses</th>
+                                            <th>Win Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for market in market_win_rates %}
+                                        <tr>
+                                            <td class="stat-name">{{ market.name }}</td>
+                                            <td>{{ market.total }}</td>
+                                            <td class="stat-wins">{{ market.wins }}</td>
+                                            <td class="stat-losses">{{ market.losses }}</td>
+                                            <td>
+                                                <div class="win-rate-bar">
+                                                    <div class="win-rate-fill" style="width: {{ market.win_rate }}%"></div>
+                                                    <span class="win-rate-text">{{ "%.1f"|format(market.win_rate) }}%</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="no-data">No market data available yet.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Session Win Rates -->
+                        <div class="stats-section mt-4">
+                            <h3>Session Win Rates</h3>
+                            {% if session_win_rates %}
+                            <div class="stats-table-container">
+                                <table class="stats-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Session</th>
+                                            <th>Total</th>
+                                            <th>Wins</th>
+                                            <th>Losses</th>
+                                            <th>Win Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in session_win_rates %}
+                                        <tr>
+                                            <td class="stat-name">{{ session.name }}</td>
+                                            <td>{{ session.total }}</td>
+                                            <td class="stat-wins">{{ session.wins }}</td>
+                                            <td class="stat-losses">{{ session.losses }}</td>
+                                            <td>
+                                                <div class="win-rate-bar">
+                                                    <div class="win-rate-fill" style="width: {{ session.win_rate }}%"></div>
+                                                    <span class="win-rate-text">{{ "%.1f"|format(session.win_rate) }}%</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="no-data">No session data available yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Grid with 4 boxes -->
+                    <div class="grid-column">
+                        <!-- Top Row: Liquidity and Market -->
+                        <div class="grid-row">
+                            <!-- Liquidity -->
+                            <div class="grid-item compact-box">
+                                <div class="stats-section">
+                                    <h3>Liquidity Win Rates</h3>
+                                    {% if liquidity_win_rates %}
+                                    <div class="stats-table-container">
+                                        <table class="stats-table compact">
+                                            <thead>
+                                                <tr>
+                                                    <th>Liquidity</th>
+                                                    <th>Total</th>
+                                                    <th>Wins</th>
+                                                    <th>Losses</th>
+                                                    <th>Win Rate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for liquidity in liquidity_win_rates %}
+                                                <tr>
+                                                    <td class="stat-name">{{ liquidity.name }}</td>
+                                                    <td>{{ liquidity.total }}</td>
+                                                    <td class="stat-wins">{{ liquidity.wins }}</td>
+                                                    <td class="stat-losses">{{ liquidity.losses }}</td>
+                                                    <td>
+                                                        <div class="win-rate-bar">
+                                                            <div class="win-rate-fill" style="width: {{ liquidity.win_rate }}%"></div>
+                                                            <span class="win-rate-text">{{ "%.1f"|format(liquidity.win_rate) }}%</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="no-data">No data available.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Setup -->
+                            <div class="grid-item compact-box">
+                                <div class="stats-section">
+                                    <h3>Setup Win Rates</h3>
+                                    {% if setup_win_rates %}
+                                    <div class="stats-table-container">
+                                        <table class="stats-table compact">
+                                            <thead>
+                                                <tr>
+                                                    <th>Setup</th>
+                                                    <th>Total</th>
+                                                    <th>Wins</th>
+                                                    <th>Losses</th>
+                                                    <th>Win Rate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for setup in setup_win_rates %}
+                                                <tr>
+                                                    <td class="stat-name">{{ setup.name }}</td>
+                                                    <td>{{ setup.total }}</td>
+                                                    <td class="stat-wins">{{ setup.wins }}</td>
+                                                    <td class="stat-losses">{{ setup.losses }}</td>
+                                                    <td>
+                                                        <div class="win-rate-bar">
+                                                            <div class="win-rate-fill" style="width: {{ setup.win_rate }}%"></div>
+                                                            <span class="win-rate-text">{{ "%.1f"|format(setup.win_rate) }}%</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="no-data">No data available.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Order and MSS -->
+                        <div class="grid-row">
+                            <!-- Order -->
+                            <div class="grid-item compact-box">
+                                <div class="stats-section">
+                                    <h3>Order Win Rates</h3>
+                                    {% if order_win_rates %}
+                                    <div class="stats-table-container">
+                                        <table class="stats-table compact">
+                                            <thead>
+                                                <tr>
+                                                    <th>Order</th>
+                                                    <th>Total</th>
+                                                    <th>Wins</th>
+                                                    <th>Losses</th>
+                                                    <th>Win Rate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for order in order_win_rates %}
+                                                <tr>
+                                                    <td class="stat-name">{{ order.name }}</td>
+                                                    <td>{{ order.total }}</td>
+                                                    <td class="stat-wins">{{ order.wins }}</td>
+                                                    <td class="stat-losses">{{ order.losses }}</td>
+                                                    <td>
+                                                        <div class="win-rate-bar">
+                                                            <div class="win-rate-fill" style="width: {{ order.win_rate }}%"></div>
+                                                            <span class="win-rate-text">{{ "%.1f"|format(order.win_rate) }}%</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="no-data">No data available.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- MSS -->
+                            <div class="grid-item compact-box">
+                                <div class="stats-section">
+                                    <h3>MSS Win Rates</h3>
+                                    {% if mss_win_rates %}
+                                    <div class="stats-table-container">
+                                        <table class="stats-table compact">
+                                            <thead>
+                                                <tr>
+                                                    <th>MSS</th>
+                                                    <th>Total</th>
+                                                    <th>Wins</th>
+                                                    <th>Losses</th>
+                                                    <th>Win Rate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for mss in mss_win_rates %}
+                                                <tr>
+                                                    <td class="stat-name">{{ mss.name }}</td>
+                                                    <td>{{ mss.total }}</td>
+                                                    <td class="stat-wins">{{ mss.wins }}</td>
+                                                    <td class="stat-losses">{{ mss.losses }}</td>
+                                                    <td>
+                                                        <div class="win-rate-bar">
+                                                            <div class="win-rate-fill" style="width: {{ mss.win_rate }}%"></div>
+                                                            <span class="win-rate-text">{{ "%.1f"|format(mss.win_rate) }}%</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="no-data">No data available.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
