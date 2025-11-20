@@ -21,7 +21,7 @@ A comprehensive Flask-based trading dashboard for monitoring and analyzing stock
   - Profit in USD
   - Profit percentage
   - Cumulative profit tracking
-- **Time Range Selection**: Google-style buttons (1D, 1W, 1M, 3M, 1Y, ALL)
+- **Time Range Selection**: Buttons (1D, 1W, 1M, 3M, 1Y, ALL)
 - **Color-Coded Data Points**: 
   - Green for wins
   - Red for losses
@@ -170,3 +170,4 @@ To share this dashboard:
 4. Then use `run.bat` to launch
 
 **Note**: Make sure to include the `trades.db` file if you want to share your trade data, or exclude it for a fresh installation.
+
