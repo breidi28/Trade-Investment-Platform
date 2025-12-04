@@ -13,7 +13,7 @@
 </head>
 <body>
     <!-- Sidebar Toggle Button -->
-    <button class="sidebar-toggle">☰</button>
+    <button class="sidebar-toggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
     
     <!-- Sidebar Overlay -->
     <div class="sidebar-overlay"></div>
@@ -26,25 +26,41 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="{{ url_for('index') }}" class="nav-item">
-                    <span class="nav-icon">🏠</span>
+                    <i class="bi bi-house-door"></i>
                     <span class="nav-text">Dashboard</span>
                 </a>
                 <a href="{{ url_for('detailed_market') }}" class="nav-item">
-                    <span class="nav-icon">📈</span>
+                    <i class="bi bi-graph-up-arrow"></i>
                     <span class="nav-text">Detailed Market</span>
                 </a>
+                <a href="{{ url_for('performance_charts') }}" class="nav-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="nav-text">Performance Charts</span>
+                </a>
+                <a href="{{ url_for('statistics') }}" class="nav-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="nav-text">Statistics</span>
+                </a>
+                <a href="{{ url_for('ai_insights') }}" class="nav-item">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-text">AI Insights</span>
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="nav-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-text">Calendar</span>
+                </a>
                 <a href="{{ url_for('trade_history') }}" class="nav-item">
-                    <span class="nav-icon">📋</span>
+                    <i class="bi bi-table"></i>
                     <span class="nav-text">Trade History</span>
                 </a>
                 <a href="{{ url_for('add_trade') }}" class="nav-item">
-                    <span class="nav-icon">➕</span>
+                    <i class="bi bi-plus-circle"></i>
                     <span class="nav-text">Add Trade</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
                 <a href="{{ url_for('settings') }}" class="nav-item">
-                    <span class="nav-icon">⚙️</span>
+                    <i class="bi bi-gear"></i>
                     <span class="nav-text">Settings</span>
                 </a>
             </div>
@@ -194,11 +210,22 @@
                             <label for="setup_photo">Setup Photo URL</label>
                             <input type="text" id="setup_photo" name="setup_photo" value="{{ trade.setup_photo or '' }}" placeholder="Enter photo URL (optional)">
                         </div>
+
+                        <div class="form-group full-width">
+                            <label for="notes">Notes / Comments</label>
+                            <textarea id="notes" name="notes" rows="4" placeholder="Add any observations, market conditions, or thoughts about this trade (optional)">{{ trade.notes or '' }}</textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="tags">Tags</label>
+                            <input type="text" id="tags" name="tags" value="{{ trade.tags or '' }}" placeholder="e.g., scalp, swing, news-driven (comma-separated)">
+                            <small style="color: #b0b3b8; font-size: 12px; margin-top: 4px; display: block;">Separate multiple tags with commas</small>
+                        </div>
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Update Trade</button>
-                        <a href="{{ url_for('trade_history') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-outline-primary">Update Trade</button>
+                        <a href="{{ url_for('trade_history') }}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </form>
             </div>

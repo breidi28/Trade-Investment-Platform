@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Statistica</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('performance_charts') }}" class="nav-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="nav-text">Performance Charts</span>
+                </a>
+                <a href="{{ url_for('statistics') }}" class="nav-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="nav-text">Statistics</span>
+                </a>
+                <a href="{{ url_for('ai_insights') }}" class="nav-item active">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-text">AI Insights</span>
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="nav-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-text">Calendar</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item">
+                    <i class="bi bi-table"></i>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <i class="bi bi-plus-circle"></i>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-cpu me-2"></i>AI Trading Insights</h2>
+                </div>
+
+                {% if not has_enough_data %}
+                <div class="alert alert-warning" role="alert">
+                    <h4 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Not Enough Data</h4>
+                    <p>The AI model requires at least 10 trades to generate reliable insights. Please log more trades to unlock this feature.</p>
+                </div>
+                {% else %}
+
+                <!-- Best Conditions Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="summary-card">
+                            <div class="card-icon" style="background: rgba(13, 110, 253, 0.1); color: #0d6efd;">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Best Session</h3>
+                                <p class="value">{{ best_conditions.best_session.name }}</p>
+                                <span class="trend positive">{{ best_conditions.best_session.win_rate }}% Win Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="summary-card">
+                            <div class="card-icon" style="background: rgba(25, 135, 84, 0.1); color: #198754;">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Best Setup</h3>
+                                <p class="value">{{ best_conditions.best_setup.name }}</p>
+                                <span class="trend positive">{{ best_conditions.best_setup.win_rate }}% Win Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="summary-card">
+                            <div class="card-icon" style="background: rgba(255, 193, 7, 0.1); color: #ffc107;">
+                                <i class="bi bi-currency-exchange"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Best Market</h3>
+                                <p class="value">{{ best_conditions.best_market.name }}</p>
+                                <span class="trend positive">{{ best_conditions.best_market.win_rate }}% Win Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Feature Importance Chart -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card h-100 bg-dark text-light border-secondary">
+                            <div class="card-header border-secondary">
+                                <h5 class="card-title mb-0">Key Success Drivers</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="featureChart"></canvas>
+                                <p class="text-muted mt-3 small">
+                                    This chart shows which factors (Market, Session, Setup, etc.) have the biggest impact on your trade results based on the Random Forest model.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Win Probability Calculator -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card h-100 bg-dark text-light border-secondary">
+                            <div class="card-header border-secondary">
+                                <h5 class="card-title mb-0">Trade Win Predictor</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="predictionForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Market</label>
+                                            <input type="text" class="form-control bg-dark text-light border-secondary" name="market" placeholder="e.g. EURUSD" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Session</label>
+                                            <select class="form-select bg-dark text-light border-secondary" name="session">
+                                                <option value="London">London</option>
+                                                <option value="New York">New York</option>
+                                                <option value="Asian">Asian</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Setup</label>
+                                            <input type="text" class="form-control bg-dark text-light border-secondary" name="setup" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Order Type</label>
+                                            <select class="form-select bg-dark text-light border-secondary" name="order">
+                                                <option value="BUY">BUY</option>
+                                                <option value="SELL">SELL</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">FVG Points</label>
+                                            <input type="number" step="0.1" class="form-control bg-dark text-light border-secondary" name="fvg_points" value="0">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">SL Points</label>
+                                            <input type="number" step="0.1" class="form-control bg-dark text-light border-secondary" name="sl_points" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 d-grid">
+                                        <button type="submit" class="btn btn-primary">Calculate Win Probability</button>
+                                    </div>
+                                </form>
+                                <div id="predictionResult" class="mt-3 text-center" style="display: none;">
+                                    <h3 class="display-4 mb-0" id="probValue">0%</h3>
+                                    <p class="text-muted">Estimated Win Chance</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% if has_enough_data %}
+    <script>
+        // Feature Importance Chart
+        const ctx = document.getElementById('featureChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ feature_importance.labels | tojson }},
+                datasets: [{
+                    label: 'Importance Score',
+                    data: {{ feature_importance.values | tojson }},
+                    backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#333' },
+                        ticks: { color: '#aaa' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#fff' }
+                    }
+                }
+            }
+        });
+
+        // Prediction Form Handler
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch('/api/predict-win', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                const resultDiv = document.getElementById('predictionResult');
+                const probValue = document.getElementById('probValue');
+                
+                resultDiv.style.display = 'block';
+                probValue.textContent = result.probability + '%';
+                
+                // Color coding
+                if (result.probability > 70) probValue.style.color = '#198754'; // Green
+                else if (result.probability > 40) probValue.style.color = '#ffc107'; // Yellow
+                else probValue.style.color = '#dc3545'; // Red
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to get prediction');
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

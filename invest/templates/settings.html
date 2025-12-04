@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
     <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
     
     <div class="layout">
@@ -23,25 +23,41 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="{{ url_for('index') }}" class="nav-item">
-                    <span class="nav-icon">🏠</span>
+                    <i class="bi bi-house-door"></i>
                     <span class="nav-text">Dashboard</span>
                 </a>
                 <a href="{{ url_for('detailed_market') }}" class="nav-item">
-                    <span class="nav-icon">📈</span>
+                    <i class="bi bi-graph-up-arrow"></i>
                     <span class="nav-text">Detailed Market</span>
                 </a>
+                <a href="{{ url_for('performance_charts') }}" class="nav-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="nav-text">Performance Charts</span>
+                </a>
+                <a href="{{ url_for('statistics') }}" class="nav-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="nav-text">Statistics</span>
+                </a>
+                <a href="{{ url_for('ai_insights') }}" class="nav-item">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-text">AI Insights</span>
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="nav-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-text">Calendar</span>
+                </a>
                 <a href="{{ url_for('trade_history') }}" class="nav-item">
-                    <span class="nav-icon">📋</span>
+                    <i class="bi bi-table"></i>
                     <span class="nav-text">Trade History</span>
                 </a>
                 <a href="{{ url_for('add_trade') }}" class="nav-item">
-                    <span class="nav-icon">➕</span>
+                    <i class="bi bi-plus-circle"></i>
                     <span class="nav-text">Add Trade</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
                 <a href="{{ url_for('settings') }}" class="nav-item active">
-                    <span class="nav-icon">⚙️</span>
+                    <i class="bi bi-gear"></i>
                     <span class="nav-text">Settings</span>
                 </a>
             </div>
@@ -70,7 +86,7 @@
                                            step="0.01"
                                            min="0"
                                            placeholder="0.00">
-                                    <button type="submit" class="btn-save">Save</button>
+                                    <button type="submit" class="btn btn-outline-primary">Save</button>
                                 </div>
                             </div>
                         </form>
@@ -92,6 +108,39 @@
                         <div class="setting-item">
                             <div class="setting-label">Database Location</div>
                             <div class="setting-value">trades.db</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore Section -->
+                <div class="settings-section">
+                    <h3>Backup & Restore</h3>
+                    <div class="settings-card">
+                        <div class="setting-item">
+                            <div class="setting-label">Download Backup</div>
+                            <div class="setting-description">Create a backup of your entire trading database</div>
+                            <a href="{{ url_for('backup_download') }}" class="btn btn-outline-primary" style="margin-top: 10px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px; vertical-align: middle;">
+                                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                    <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                                </svg>
+                                Download Backup
+                            </a>
+                        </div>
+                        
+                        <div class="setting-item" style="margin-top: 30px;">
+                            <div class="setting-label">Restore from Backup</div>
+                            <div class="setting-description">
+                                <strong style="color: #ff453a;">⚠️ Warning:</strong> This will replace your current database. A backup of your current database will be saved automatically.
+                            </div>
+                            <form method="POST" action="{{ url_for('backup_restore') }}" enctype="multipart/form-data" style="margin-top: 10px;" onsubmit="return confirm('Are you sure you want to restore from this backup? Your current database will be backed up first.');">
+                                <div style="display: flex; gap: 10px; align-items: flex-end;">
+                                    <div style="flex: 1;">
+                                        <input type="file" name="backup_file" accept=".db" class="form-control" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-outline-secondary">Restore Backup</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>

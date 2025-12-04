@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
     <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
     
     <div class="layout">
@@ -23,25 +23,41 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="{{ url_for('index') }}" class="nav-item">
-                    <span class="nav-icon">🏠</span>
+                    <i class="bi bi-house-door"></i>
                     <span class="nav-text">Dashboard</span>
                 </a>
                 <a href="{{ url_for('detailed_market') }}" class="nav-item active">
-                    <span class="nav-icon">📈</span>
+                    <i class="bi bi-graph-up-arrow"></i>
                     <span class="nav-text">Detailed Market</span>
                 </a>
+                <a href="{{ url_for('performance_charts') }}" class="nav-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="nav-text">Performance Charts</span>
+                </a>
+                <a href="{{ url_for('statistics') }}" class="nav-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="nav-text">Statistics</span>
+                </a>
+                <a href="{{ url_for('ai_insights') }}" class="nav-item">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-text">AI Insights</span>
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="nav-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-text">Calendar</span>
+                </a>
                 <a href="{{ url_for('trade_history') }}" class="nav-item">
-                    <span class="nav-icon">📋</span>
+                    <i class="bi bi-table"></i>
                     <span class="nav-text">Trade History</span>
                 </a>
                 <a href="{{ url_for('add_trade') }}" class="nav-item">
-                    <span class="nav-icon">➕</span>
+                    <i class="bi bi-plus-circle"></i>
                     <span class="nav-text">Add Trade</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
                 <a href="{{ url_for('settings') }}" class="nav-item">
-                    <span class="nav-icon">⚙️</span>
+                    <i class="bi bi-gear"></i>
                     <span class="nav-text">Settings</span>
                 </a>
             </div>

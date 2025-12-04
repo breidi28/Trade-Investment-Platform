@@ -3,125 +3,238 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Investment Dashboard - Statistics</title>
+    <title>Trade Statistics - Investment Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <nav class="navbar">
-            <div class="nav-brand">
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
                 <h1>Statistica</h1>
             </div>
-            <ul class="nav-links">
-                <li><a href="{{ url_for('statistics') }}" class="active">Statistics</a></li>
-                <li><a href="{{ url_for('add_trade') }}">Add Trade</a></li>
-            </ul>
-        </nav>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="{{ url_for('detailed_market') }}" class="nav-item">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span class="nav-text">Detailed Market</span>
+                </a>
+                <a href="{{ url_for('performance_charts') }}" class="nav-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="nav-text">Performance Charts</span>
+                </a>
+                <a href="{{ url_for('statistics') }}" class="nav-item active">
+                    <i class="bi bi-calculator"></i>
+                    <span class="nav-text">Statistics</span>
+                </a>
+                <a href="{{ url_for('ai_insights') }}" class="nav-item">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-text">AI Insights</span>
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="nav-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-text">Calendar</span>
+                </a>
+                <a href="{{ url_for('trade_history') }}" class="nav-item">
+                    <i class="bi bi-table"></i>
+                    <span class="nav-text">Trade History</span>
+                </a>
+                <a href="{{ url_for('add_trade') }}" class="nav-item">
+                    <i class="bi bi-plus-circle"></i>
+                    <span class="nav-text">Add Trade</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </div>
+        </aside>
 
-        <div class="content">
-            <div class="header">
-                <h2>Trade Statistics</h2>
-                <div class="summary-cards">
-                    <div class="card">
-                        <div class="card-title">Total Trades</div>
-                        <div class="card-value">{{ stats.total_trades }}</div>
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title-section">
+                    <h2>Advanced Statistics</h2>
+                    <p class="subtitle">Deep dive into your trading performance metrics</p>
+                </div>
+                <div class="export-buttons">
+                    <a href="{{ url_for('export_csv') }}" class="btn btn-outline-primary" download>
+                        <i class="bi bi-download me-2"></i>Export CSV
+                    </a>
+                    <a href="{{ url_for('export_pdf') }}" class="btn btn-outline-secondary ms-2" download>
+                        <i class="bi bi-file-pdf me-2"></i>Export PDF
+                    </a>
+                </div>
+            </div>
+            
+            {% if stats %}
+            <div class="row g-4 mb-4">
+                <!-- Primary Stats -->
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="card-icon" style="background: rgba(13, 110, 253, 0.1); color: #0d6efd;">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Trades</h3>
+                            <p class="value">{{ stats.total_trades }}</p>
+                        </div>
                     </div>
-                    <div class="card success">
-                        <div class="card-title">Wins</div>
-                        <div class="card-value">{{ stats.wins }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="card-icon" style="background: rgba(25, 135, 84, 0.1); color: #198754;">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Win Rate</h3>
+                            <p class="value">{{ stats.win_rate }}%</p>
+                        </div>
                     </div>
-                    <div class="card danger">
-                        <div class="card-title">Losses</div>
-                        <div class="card-value">{{ stats.losses }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="card-icon" style="background: rgba(255, 193, 7, 0.1); color: #ffc107;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Profit Factor</h3>
+                            <p class="value">{{ stats.profit_factor }}</p>
+                        </div>
                     </div>
-                    <div class="card warning">
-                        <div class="card-title">Break Even</div>
-                        <div class="card-value">{{ stats.break_evens }}</div>
-                    </div>
-                    <div class="card {% if stats.total_profit >= 0 %}success{% else %}danger{% endif %}">
-                        <div class="card-title">Total Profit</div>
-                        <div class="card-value">${{ "%.2f"|format(stats.total_profit) }}</div>
-                    </div>
-                    <div class="card info">
-                        <div class="card-title">Win Rate</div>
-                        <div class="card-value">{{ "%.1f"|format(stats.win_rate) }}%</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="card-icon" style="background: rgba(13, 202, 240, 0.1); color: #0dcaf0;">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Net Profit</h3>
+                            <p class="value" style="color: {% if stats.net_profit >= 0 %}#198754{% else %}#dc3545{% endif %}">
+                                ${{ stats.net_profit }}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="table-container">
-                <table class="trades-table">
-                    <thead>
-                        <tr>
-                            <th>Market</th>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th>Session</th>
-                            <th>Setup</th>
-                            <th>Order</th>
-                            <th>Liquidity</th>
-                            <th>MSS</th>
-                            <th>Result</th>
-                            <th>Reentry</th>
-                            <th>FVG-Points</th>
-                            <th>SL-Points</th>
-                            <th>Profit ($)</th>
-                            <th>Profit (%)</th>
-                            <th>Setup Photo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for trade in trades %}
-                        <tr>
-                            <td><span class="badge badge-market">{{ trade.market }}</span></td>
-                            <td>{{ trade.date }}</td>
-                            <td>{{ trade.time }}</td>
-                            <td>
-                                <span class="badge {% if trade.session == 'London' %}badge-london{% else %}badge-newyork{% endif %}">
-                                    {{ trade.session }}
-                                </span>
-                            </td>
-                            <td>{{ trade.setup }}</td>
-                            <td>
-                                <span class="badge {% if trade.order == 'Buy' %}badge-buy{% else %}badge-sell{% endif %}">
-                                    {{ trade.order }}
-                                </span>
-                            </td>
-                            <td>{{ trade.liquidity }}</td>
-                            <td>{{ trade.mss }}</td>
-                            <td>
-                                <span class="badge {% if trade.result == 'Win' %}badge-win{% elif trade.result == 'Loss' %}badge-loss{% else %}badge-be{% endif %}">
-                                    {{ trade.result }}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                {% if trade.reentry %}
-                                <span class="checkmark">✓</span>
-                                {% else %}
-                                <span class="cross">✗</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ "%.1f"|format(trade.fvg_points) }}</td>
-                            <td>{{ "%.1f"|format(trade.sl_points) }}</td>
-                            <td class="{% if trade.profit_usd > 0 %}profit-positive{% elif trade.profit_usd < 0 %}profit-negative{% endif %}">
-                                ${{ "%.2f"|format(trade.profit_usd) }}
-                            </td>
-                            <td class="{% if trade.profit_pct > 0 %}profit-positive{% elif trade.profit_pct < 0 %}profit-negative{% endif %}">
-                                {{ "%.2f"|format(trade.profit_pct) }}%
-                            </td>
-                            <td class="text-center">
-                                {% if trade.setup_photo %}
-                                <a href="#" class="photo-link">View</a>
-                                {% else %}
-                                <span class="no-photo">—</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <!-- Advanced Metrics Grid -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card bg-dark text-light border-secondary">
+                        <div class="card-header border-secondary">
+                            <h5 class="card-title mb-0"><i class="bi bi-calculator me-2"></i>Advanced Metrics</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="p-3 border border-secondary rounded">
+                                        <h6 class="text-muted mb-2">Expectancy (per trade)</h6>
+                                        <h3 class="mb-0 {% if stats.expectancy > 0 %}text-success{% else %}text-danger{% endif %}">
+                                            ${{ stats.expectancy }}
+                                        </h3>
+                                        <small class="text-muted">Average dollar value of every trade you take.</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 border border-secondary rounded">
+                                        <h6 class="text-muted mb-2">System Quality Number (SQN)</h6>
+                                        <h3 class="mb-0" style="color: {% if stats.sqn > 3 %}#0dcaf0{% elif stats.sqn > 2 %}#198754{% elif stats.sqn > 1 %}#ffc107{% else %}#dc3545{% endif %}">
+                                            {{ stats.sqn }}
+                                        </h3>
+                                        <small class="text-muted">
+                                            {% if stats.sqn > 3 %}Holy Grail (>3.0){% elif stats.sqn > 2 %}Excellent (>2.0){% elif stats.sqn > 1 %}Average (>1.0){% else %}Poor (<1.0){% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 border border-secondary rounded">
+                                        <h6 class="text-muted mb-2">Kelly Criterion</h6>
+                                        <h3 class="mb-0 text-info">{{ stats.kelly_pct }}%</h3>
+                                        <small class="text-muted">Theoretical max risk per trade for growth.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+
+            <!-- Win/Loss Analysis -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card bg-dark text-light border-secondary h-100">
+                        <div class="card-header border-secondary">
+                            <h5 class="card-title mb-0">Win/Loss Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                <span>Average Win</span>
+                                <span class="text-success fw-bold">${{ stats.avg_win }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                <span>Average Loss</span>
+                                <span class="text-danger fw-bold">${{ stats.avg_loss }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                <span>Largest Win</span>
+                                <span class="text-success fw-bold">${{ stats.largest_win }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Largest Loss</span>
+                                <span class="text-danger fw-bold">${{ stats.largest_loss }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card bg-dark text-light border-secondary h-100">
+                        <div class="card-header border-secondary">
+                            <h5 class="card-title mb-0">Trade Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                <span>Winning Trades</span>
+                                <span class="text-success">{{ stats.wins }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                <span>Losing Trades</span>
+                                <span class="text-danger">{{ stats.losses }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Break Even Trades</span>
+                                <span class="text-warning">{{ stats.break_evens }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                No trades found. Add some trades to see statistics.
+            </div>
+            {% endif %}
+        </main>
     </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
