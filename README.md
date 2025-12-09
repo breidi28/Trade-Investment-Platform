@@ -1,6 +1,10 @@
 # Investment Dashboard
 
-A comprehensive Flask-based trading dashboard for monitoring and analyzing stock and forex trades with interactive charts and detailed analytics.
+A comprehensive Flask-based trading dashboard for monitoring and analyzing stock and forex trades with interactive charts, detailed analytics, and AI-powered insights.
+
+![Python](https://img.shields.io/badge/python-3.7+-blue.svg)
+![Flask](https://img.shields.io/badge/flask-3.0.0-green.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
 ## Features
 
@@ -21,7 +25,7 @@ A comprehensive Flask-based trading dashboard for monitoring and analyzing stock
   - Profit in USD
   - Profit percentage
   - Cumulative profit tracking
-- **Time Range Selection**: Buttons (1D, 1W, 1M, 3M, 1Y, ALL)
+- **Time Range Selection**: Google-style buttons (1D, 1W, 1M, 3M, 1Y, ALL)
 - **Color-Coded Data Points**: 
   - Green for wins
   - Red for losses
@@ -41,133 +45,159 @@ A comprehensive Flask-based trading dashboard for monitoring and analyzing stock
 
 ### 📝 Trade Management
 - **Add Trades**: Comprehensive form with all trading parameters
-- **Statistics Table**: Complete trade history with:
-  - Market, date, time, session
-  - Setup details and order type
-  - Liquidity and MSS status
-  - Results and reentry tracking
-  - Profit metrics (USD and %)
+- **Trade History**: Complete searchable/filterable trade log
 - **Edit/Delete**: Manage existing trades
-- **Settings**: Configure initial capital
+- **CSV/PDF Export**: Download your trading data
+- **Settings**: Configure initial capital and backups
 
-## Quick Start (Windows)
+### 🤖 AI Insights (Machine Learning)
+- **Win Probability Predictor**: ML model predicts success chance before you trade
+- **Feature Importance Analysis**: Shows which factors (Market, Session, Setup) matter most
+- **Best Conditions**: Identifies your highest win-rate combinations
+- **Random Forest Classifier**: Trained on your historical data
 
-### For First-Time Setup:
-1. **Install Python** (if not already installed):
-   - Download Python 3.7+ from [python.org](https://www.python.org/downloads/)
-   - During installation, **check "Add Python to PATH"**
+### 📊 Advanced Statistics
+- **Expectancy**: Average profit per trade
+- **System Quality Number (SQN)**: Professional system scoring
+- **Kelly Criterion**: Optimal position sizing recommendation
+- **Profit Factor**: Risk/reward ratio analysis
+- **Win/Loss Breakdown**: Detailed performance metrics
+
+### 📅 Calendar View
+- **Monthly Heat Map**: Visual profit/loss calendar
+- **Daily Trade Count**: Quick overview of trading activity
+- **Click-to-View**: See trades for any specific date
+
+## Quick Start
+
+### Windows Users
+
+1. **Install Python 3.7+** from [python.org](https://www.python.org/downloads/)
+   - ⚠️ **Important**: Check "Add Python to PATH" during installation
    
-2. **Run Setup**:
+2. **Download/Clone this repository**:
+   ```bash
+   git clone https://github.com/yourusername/invest.git
+   cd invest
+   ```
+
+3. **Run Setup** (first time only):
    - Double-click `setup.bat`
-   - The script will automatically:
-     - Check Python installation
-     - Create virtual environment
-     - Install all dependencies
+   - Wait for all dependencies to install
 
-### To Run the Dashboard:
-1. Double-click `run.bat`
-2. Open browser to `http://127.0.0.1:5000`
-3. Press `Ctrl+C` in the terminal to stop
+4. **Launch the Dashboard**:
+   - Double-click `run.bat`
+   - Open browser to `http://127.0.0.1:5000`
+   - Press `Ctrl+C` in terminal to stop
 
-## Manual Installation
+### Linux/Mac Users
 
-### Prerequisites
-- Python 3.7 or higher
-- pip (Python package manager)
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/yourusername/invest.git
+   cd invest
+   ```
 
-### Setup Steps
+2. **Create virtual environment**:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate  # Mac/Linux
+   ```
 
-1. Create a virtual environment:
-```bash
-python -m venv .venv
-```
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-2. Activate the virtual environment:
-```bash
-# Windows
-.venv\Scripts\activate
+4. **Run the application**:
+   ```bash
+   python app.py
+   ```
 
-# Linux/Mac
-source .venv/bin/activate
-```
-
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-4. Run the application:
-```bash
-python app.py
-```
-
-5. Open your browser to:
-```
-http://127.0.0.1:5000
-```
+5. **Open your browser** to `http://127.0.0.1:5000`
 
 ## Project Structure
 
 ```
 invest/
-├── app.py                      # Main Flask application with routes
+├── app.py                      # Main Flask application
+├── ml_analysis.py              # Machine learning models
+├── migrate_db.py               # Database migration script
 ├── requirements.txt            # Python dependencies
-├── setup.bat                   # Automated setup script (Windows)
-├── run.bat                     # Quick launch script (Windows)
-├── trades.db                   # SQLite database
+├── setup.bat                   # Windows setup script
+├── run.bat                     # Windows launcher
+├── .gitignore                  # Git ignore rules
+├── instance/
+│   └── trades.db              # SQLite database (auto-created)
 ├── templates/
-│   ├── base.html              # Base template with navigation
-│   ├── dashboard.html         # Main dashboard with statistics
-│   ├── market_charts.html     # Interactive Plotly charts
-│   ├── detailed_market.html   # Market-specific analysis
-│   ├── statistics.html        # Complete trade history table
+│   ├── dashboard.html         # Main dashboard
+│   ├── performance_charts.html # Performance analytics
+│   ├── statistics.html        # Advanced metrics
+│   ├── ai_insights.html       # ML predictions
+│   ├── calendar.html          # Calendar heatmap
+│   ├── trade_history.html     # Trade log with filters
 │   ├── add_trade.html         # Trade entry form
-│   ├── edit_trade.html        # Trade editing form
-│   └── settings.html          # Application settings
+│   ├── edit_trade.html        # Trade editor
+│   ├── detailed_market.html   # Market analysis
+│   ├── market_charts.html     # Market-specific charts
+│   └── settings.html          # App configuration
 └── static/
-    └── css/
-        └── style.css          # Custom dark theme styling
+    ├── css/
+    │   └── style.css          # Custom dark theme
+    └── js/
+        └── main.js            # Frontend JavaScript
 ```
 
 ## Technologies Used
 
-- **Backend**: Flask 3.0.0, SQLAlchemy
+- **Backend**: Flask 3.0.0, SQLAlchemy 2.0.44
 - **Database**: SQLite
-- **Frontend**: Bootstrap 5.3.2, Plotly 5.18.0
-- **Theme**: Custom dark mode (#1a1b1e background)
+- **Machine Learning**: scikit-learn 1.3.2, pandas 2.1.4, numpy 1.26.2
+- **Visualization**: Plotly 5.18.0, Chart.js
+- **Reports**: ReportLab 4.0.7 (PDF generation)
+- **Frontend**: Bootstrap 5.3.2, Bootstrap Icons
+- **Theme**: Custom dark mode with flat design
 
-## Usage Guide
+## Requirements
 
-### Navigation
-- **Dashboard**: Overview with win rates and time filtering
-- **Statistics**: Full trade history table with edit/delete options
-- **Market Charts**: Interactive visualizations with time ranges
-- **Detailed Market**: Market-specific deep dive analysis
-- **Add Trade**: Record new trades
-- **Settings**: Configure initial capital
+- Python 3.7 or higher
+- pip (usually comes with Python)
+- Internet connection (for initial setup only)
 
-### Time Range Filtering
-Available on Dashboard, Charts, and Detailed Market pages:
-- **1D**: Last 24 hours
-- **1W**: Last 7 days
-- **1M**: Last 30 days
-- **3M**: Last 90 days (quarter)
-- **1Y**: Last 365 days
-- **ALL**: All recorded trades
+All Python packages are listed in `requirements.txt` and installed automatically.
 
-### Data Persistence
-- All trades stored in SQLite database (`trades.db`)
-- Data persists between sessions
-- Initial capital configurable in Settings
+## Troubleshooting
 
-## Sharing with Others
+### "Python is not recognized"
+- Make sure Python is installed and added to PATH
+- Restart your terminal/command prompt after installing Python
 
-To share this dashboard:
+### "ModuleNotFoundError"
+- Run `setup.bat` again to install missing dependencies
+- Or manually: `pip install -r requirements.txt`
 
-1. Copy the entire `invest` folder
-2. Share with friends/colleagues
-3. They run `setup.bat` once
-4. Then use `run.bat` to launch
+### Database errors
+- Delete `instance/trades.db` and restart the app (creates fresh database)
+- Or run `python migrate_db.py` to update the schema
 
-**Note**: Make sure to include the `trades.db` file if you want to share your trade data, or exclude it for a fresh installation.
+### Port already in use
+- Close any other Flask applications
+- Or change the port in `app.py`: `app.run(debug=True, host='0.0.0.0', port=5001)`
 
+## Data Privacy
+
+- All data is stored **locally** in SQLite database
+- No external servers or cloud services
+- Your trading data stays on your computer
+- Safe to use with real trading data
+
+## Contributing
+
+Contributions are welcome! Feel free to:
+- Report bugs
+- Suggest new features
+- Submit pull requests
+
+## License
+
+This project is open source and available under the MIT License.
